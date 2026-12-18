@@ -20,9 +20,9 @@ public class SentryMechanicalArm
     public static final String MODID = "sentrymechanicalarm";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public SentryMechanicalArm(FMLJavaModLoadingContext context)
+    public SentryMechanicalArm()
     {
-        IEventBus modEventBus = context.getModEventBus();
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         SentryRegistry.register(modEventBus);
         SentryRegistry.MENUS.register(modEventBus);
         SentryRegistry.CREATIVE_TABS.register(modEventBus);

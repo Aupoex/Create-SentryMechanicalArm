@@ -3,6 +3,7 @@ package euphy.upo.sentrymechanicalarm.util;
 import com.mojang.authlib.GameProfile;
 import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.util.time.GunTime;
 import euphy.upo.sentrymechanicalarm.compat.VSCompat;
 import euphy.upo.sentrymechanicalarm.content.SentryArmBlockEntity;
 import euphy.upo.sentrymechanicalarm.content.VirtualSentryArmBlockEntity;
@@ -230,7 +231,7 @@ public class SentryFakePlayer {
             fp.setItemSlot(EquipmentSlot.MAINHAND, newStack);
 
             operator.draw(() -> newStack);
-            operator.getDataHolder().drawTimestamp = System.currentTimeMillis() - 10000;
+            operator.getDataHolder().drawTimestamp = GunTime.nowMillis() - 10_000L;
 
         } else {
             if (gunStack.hasTag()) {

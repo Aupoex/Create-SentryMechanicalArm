@@ -18,11 +18,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class InteractKeyMixin {
 
     @Inject(method = "interactBlock", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void onInteractBlock(BlockHitResult blockHitResult, LocalPlayer player, Minecraft mc, CallbackInfo ci) {
+    private static void onInteractBlock(BlockHitResult blockHitResult, LocalPlayer player, Minecraft mc,
+                                        boolean sharesUseBinding, CallbackInfo ci) {
         BlockPos blockPos = blockHitResult.getBlockPos();
         BlockState state = player.level().getBlockState(blockPos);
         if (state.getBlock() instanceof SentryArmBlock) {
-            NetworkHandler.CHANNEL.sendToServer(new SentryInteractPacket(blockPos));
+            if (!sharesUseBinding) {
+                NetworkHandler.CHANNEL.sendToServer(new SentryInteractPacket(blockPos));
+            }
             ci.cancel();
         }
     }

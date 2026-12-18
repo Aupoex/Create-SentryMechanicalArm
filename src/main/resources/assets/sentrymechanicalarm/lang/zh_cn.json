@@ -43,8 +43,8 @@
 
   "message.sentrymechanicalarm.invalid_pair": "无效配对！必须连接炮塔 <-> 火控系统。",
   "message.sentrymechanicalarm.cancelled": "已取消。",
-  "message.sentrymechanicalarm.select_sentry": "已选择哨戒机械臂。右键点击火控员以连接。",
-  "message.sentrymechanicalarm.select_fire_control": "已选择火控员。右键点击哨戒机械臂以连接。",
+  "message.sentrymechanicalarm.select_sentry": "已选择哨戒机械臂。右键点击火控台以连接。",
+  "message.sentrymechanicalarm.select_fire_control": "已选择火控台。右键点击哨戒机械臂以连接。",
   "message.sentrymechanicalarm.added_self": "已将自身添加到名单: %s",
   "message.sentrymechanicalarm.already_on_list": "已在名单中",
   "message.sentrymechanicalarm.added_target": "已添加目标: %s",
@@ -59,7 +59,7 @@
 
   "overlay.sentrymechanicalarm.right_click_connect": "右键点击连接",
   "overlay.sentrymechanicalarm.invalid_target_type": "目标类型无效",
-  "overlay.sentrymechanicalarm.select_fire_control": "选择火控员",
+  "overlay.sentrymechanicalarm.select_fire_control": "选择火控台",
   "overlay.sentrymechanicalarm.select_sentry_turret": "选择哨戒动力臂",
   "overlay.sentrymechanicalarm.too_far": "距离过远 (>6格)",
 
@@ -102,5 +102,6 @@
   "sentrymechanicalarm.ponder.sentry_arm_move.text_1": "哨戒动力臂可以在移动结构上使用。",
   "sentrymechanicalarm.ponder.sentry_arm_move.text_2": "炮台转速正比于移动速度。",
   "sentrymechanicalarm.ponder.sentry_arm_move.text_3": "哨戒动力臂会使用结构中容器内的弹药。",
-  "sentrymechanicalarm.ponder.sentry_arm_move.text_4": "移动结构上的火控台依然有效。"
+  "sentrymechanicalarm.ponder.sentry_arm_move.text_4": "移动结构上的火控台依然有效。",
+  "item.sentrymechanicalarm.sentry_blueprint": "Cardinal of the Seventh Chamber"
 }

@@ -151,7 +151,9 @@ public class SentryArmBlock extends KineticBlock implements IBE<SentryArmBlockEn
                     ItemStack gunCopy = playerStack.copy();
                     gunCopy.setCount(1);
                     sentry.setHeldItem(gunCopy);
-                    playerStack.shrink(1);
+                    if (!player.isCreative()) {
+                        playerStack.shrink(1);
+                    }
                     level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.5f, 1.5f);
                     sentry.setChanged();
                     sentry.sendData();

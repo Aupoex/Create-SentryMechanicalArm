@@ -4,20 +4,13 @@ import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
 import com.tacz.guns.api.TimelessAPI;
-import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.client.resource.GunDisplayInstance;
-import com.tacz.guns.client.sound.SoundPlayManager;
-import com.tacz.guns.resource.pojo.data.gun.GunData;
-import com.tacz.guns.sound.SoundManager;
 import euphy.upo.sentrymechanicalarm.content.SentryArmBlockEntity;
 import euphy.upo.sentrymechanicalarm.util.ArmSoundHelper;
 import euphy.upo.sentrymechanicalarm.util.SentryTrailManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -25,7 +18,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
-import java.util.Optional;
 import java.util.function.Supplier;
 
 public class SentryContraptionShootPacket {
@@ -108,36 +100,8 @@ public class SentryContraptionShootPacket {
 
             SentryTrailManager.addTracer(adjustedStart, direction, 8.0, 2.0, adjustedDist);
 
-            Optional<com.tacz.guns.client.resource.GunDisplayInstance> displayOpt = TimelessAPI.getGunDisplay(msg.gunStack);
-            if (displayOpt.isPresent()) {
-                GunDisplayInstance display = displayOpt.get();
-                boolean isSilenced = ArmSoundHelper.isSilenced(msg.gunStack);
-                String soundKey = isSilenced ? SoundManager.SILENCE_SOUND : SoundManager.SHOOT_SOUND;
-                ResourceLocation soundId = display.getSounds(soundKey);
-                if (soundId == null && isSilenced) {
-                    soundId = display.getSounds(SoundManager.SHOOT_SOUND);
-                }
-
-                if (soundId != null) {
-                    float volume = 4.0f;
-                    if (msg.gunStack.getItem() instanceof IGun iGun) {
-                        ResourceLocation finalSoundId = soundId;
-                        TimelessAPI.getCommonGunIndex(iGun.getGunId(msg.gunStack)).ifPresent(index -> {
-                            GunData gunData = index.getGunData();
-                            if (gunData.getFireSound() != null) {
-                                float finalVol = 4.0f * gunData.getFireSound().getFireMultiplier();
-                                float pitch = 1.0f + (level.random.nextFloat() - 0.5f) * 0.1f;
-                                int distance = 32;
-
-                                Entity dummyEntity = new Snowball(level, msg.realStart.x, msg.realStart.y, msg.realStart.z);
-                                dummyEntity.setPos(msg.realStart.x, msg.realStart.y, msg.realStart.z);
-
-                                SoundPlayManager.playClientSound(dummyEntity, finalSoundId, finalVol, pitch, distance);
-                            }
-                        });
-                    }
-                }
-            }
+            TimelessAPI.getGunDisplay(msg.gunStack).ifPresent(display ->
+                    ArmSoundHelper.playFireSound(level, msg.realStart, msg.gunStack, display, 4.0f, 4.0f));
         }
 
     }

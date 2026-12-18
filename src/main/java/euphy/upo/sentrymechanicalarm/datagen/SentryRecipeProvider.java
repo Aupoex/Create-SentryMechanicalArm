@@ -5,10 +5,12 @@ import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.fluids.transfer.FillingRecipe;
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
+import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder;
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipeBuilder;
+import com.simibubi.create.foundation.fluid.FluidIngredient;
 import euphy.upo.sentrymechanicalarm.registry.SentryRegistry;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
@@ -19,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.crafting.conditions.IConditionBuilder;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -289,6 +292,17 @@ public class SentryRecipeProvider extends RecipeProvider implements IConditionBu
                 .define('F', AllItems.WHEAT_FLOUR.get())
                 .unlockedBy("has_apple", has(Items.APPLE))
                 .save(writer);
+
+        new ProcessingRecipeBuilder<>(MixingRecipe::new, new ResourceLocation("sentrymechanicalarm", "apple_pie"))
+                .require(Items.APPLE)
+                .require(Items.APPLE)
+                .require(AllItems.WHEAT_FLOUR.get())
+                .require(AllItems.WHEAT_FLOUR.get())
+                .require(Items.SUGAR)
+                .require(FluidIngredient.fromFluid(ForgeRegistries.FLUIDS.getValue(new ResourceLocation("minecraft", "milk")), 500))
+                .output(SentryRegistry.APPLE_PIE.get(), 1)
+                .duration(80)
+                .build(writer);
 
         initAmmoConfigs();
         List<String> defaultAmmoList = List.of(

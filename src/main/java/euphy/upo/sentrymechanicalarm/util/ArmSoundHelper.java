@@ -4,13 +4,16 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.client.resource.GunDisplayInstance;
-import com.tacz.guns.client.sound.SoundPlayManager;
-import com.tacz.guns.resource.pojo.data.gun.BulletData;
-import com.tacz.guns.resource.pojo.data.gun.GunData;
+import com.tacz.guns.client.resource.pojo.display.SoundData;
+import com.tacz.guns.client.sound.GunSoundInstance;
+import com.tacz.guns.config.client.SoundConfig;
+import com.tacz.guns.init.ModSounds;
 import com.tacz.guns.sound.SoundManager;
-import euphy.upo.sentrymechanicalarm.content.SentryArmBlockEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -18,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -25,6 +30,8 @@ import java.util.Optional;
 public class ArmSoundHelper {
 
     private static java.lang.reflect.Field CONTROLLER_PROTOTYPES_FIELD;
+    private static final FileToIdConverter TACZ_SOUNDS = new FileToIdConverter("tacz_sounds", ".ogg");
+    private static final Map<ResourceLocation, ArrayDeque<GunSoundInstance>> SENTRY_TRACKED_SOUNDS = new HashMap<>();
 
     public static void playAnimationSound(ItemStack stack, Level level, Vec3 pos, String... animationNames) {
         Optional<GunDisplayInstance> displayOpt = TimelessAPI.getGunDisplay(stack);
@@ -102,47 +109,56 @@ public class ArmSoundHelper {
         }).orElse(false);
     }
 
-    public static void playFireEffects(SentryArmBlockEntity sentry, Level level, Vec3 pos, Vec3 direction, double maxDistance, ItemStack stack, GunData gunData) {
+    public static void playFireSound(Level level, Vec3 pos, ItemStack stack, GunDisplayInstance display,
+                                     float normalVolume, float silencedVolume) {
+        IGun gun = IGun.getIGunOrNull(stack);
+        if (gun == null) return;
 
-        Optional<GunDisplayInstance> displayOpt = TimelessAPI.getGunDisplay(stack);
-        if (displayOpt.isPresent()) {
-            GunDisplayInstance display = displayOpt.get();
-
-            boolean isSilenced = isSilenced(stack);
-            String soundKey = isSilenced(stack) ? SoundManager.SILENCE_SOUND : SoundManager.SHOOT_SOUND;
-            ResourceLocation soundId = display.getSounds(soundKey);
-
-            if (soundId == null && soundKey.equals(SoundManager.SILENCE_SOUND)) {
-                soundId = display.getSounds(SoundManager.SHOOT_SOUND);
-            }
-
-            if (soundId != null) {
-                float volume = 3.0f;
-                if(isSilenced) volume =0.25f;
-
-                if (gunData.getFireSound() != null) {
-                    volume *= gunData.getFireSound().getFireMultiplier();
-                }
-                float pitch = 1.0f + (level.random.nextFloat() - 0.5f) * 0.1f;
-                int distance = 32;
-
-                Entity dummyEntity = new Snowball(level, pos.x, pos.y, pos.z);
-                dummyEntity.setPos(pos.x, pos.y, pos.z);
-                SoundPlayManager.playClientSound(dummyEntity, soundId, volume, pitch, distance);
-            }
+        boolean silenced = isSilenced(stack);
+        SoundData sound = null;
+        if (silenced) {
+            sound = display.getSounds(SoundManager.SILENCE_3P_SOUND);
+            if (sound == null) sound = display.getSounds(SoundManager.SILENCE_SOUND);
         }
+        if (sound == null) sound = display.getSounds(SoundManager.SHOOT_3P_SOUND);
+        if (sound == null) sound = display.getSounds(SoundManager.SHOOT_SOUND);
+        if (sound == null) return;
 
-        BulletData bulletData = gunData.getBulletData();
-        if (bulletData != null && bulletData.hasTracerAmmo()) {
-            int rpm = gunData.getRoundsPerMinute();
-            float rps = rpm / 60.0f;
-            if (rps <= 0) rps = 1;
-            float chance = 30.0f / rps;
-
-            if (level.random.nextFloat() < chance) {
-                Vec3 startPos = pos.add(0, 1.8, 0).add(direction.scale(0.5));
-
-            }
-        }
+        float multiplier = TimelessAPI.getCommonGunIndex(gun.getGunId(stack))
+                .map(index -> index.getGunData().getFireSound())
+                .map(fireSound -> fireSound.getFireMultiplier())
+                .orElse(1.0f);
+        float volume = (silenced ? silencedVolume : normalVolume) * multiplier;
+        float pitch = 1.0f + (level.random.nextFloat() - 0.5f) * 0.1f;
+        playSentrySound(level, pos, sound, volume, pitch, 32, SoundConfig.HIGH_FREQUENCY_SOUND_CONCURRENCY_LIMIT.get());
     }
+
+    public static void playSentrySound(Level level, Vec3 pos, SoundData sound, float volume, float pitch, int distance, int limit) {
+        if (sound == null || sound.getSound() == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != level) return;
+
+        ResourceLocation soundId = sound.getSound();
+        var soundManager = mc.getSoundManager();
+        boolean useTaczSound = mc.getResourceManager().getResource(TACZ_SOUNDS.idToFile(soundId)).isPresent();
+        if (!useTaczSound && soundManager.getSoundEvent(soundId) == null) return;
+        SoundEvent event = useTaczSound ? ModSounds.GUN.get() : SoundEvent.createVariableRangeEvent(soundId);
+
+        Snowball source = new Snowball(level, pos.x, pos.y, pos.z);
+        GunSoundInstance instance = new GunSoundInstance(
+                event, SoundSource.PLAYERS, sound.resolveVolume(level.random, volume),
+                sound.resolvePitch(level.random, pitch), source, distance, soundId, false, false, useTaczSound
+        );
+
+        if (limit > 0) {
+            ArrayDeque<GunSoundInstance> sounds = SENTRY_TRACKED_SOUNDS.computeIfAbsent(soundId, id -> new ArrayDeque<>());
+            sounds.removeIf(tracked -> !soundManager.isActive(tracked));
+            while (sounds.size() >= limit) {
+                sounds.removeFirst().setStop();
+            }
+            sounds.addLast(instance);
+        }
+        soundManager.play(instance);
+    }
+
 }

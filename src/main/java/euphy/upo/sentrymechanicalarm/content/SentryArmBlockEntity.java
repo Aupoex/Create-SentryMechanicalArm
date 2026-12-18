@@ -21,6 +21,7 @@ import com.tacz.guns.resource.pojo.data.gun.BulletData;
 import com.tacz.guns.resource.pojo.data.gun.ExtraDamage;
 import com.tacz.guns.resource.pojo.data.gun.GunData;
 import com.tacz.guns.resource.pojo.data.gun.InaccuracyType;
+import com.tacz.guns.util.time.GunTime;
 import euphy.upo.sentrymechanicalarm.compat.VSCompat;
 import euphy.upo.sentrymechanicalarm.network.NetworkHandler;
 import euphy.upo.sentrymechanicalarm.network.SentryShootPacket;
@@ -709,7 +710,11 @@ public class SentryArmBlockEntity extends KineticBlockEntity implements IArmAmmo
             case NO_AMMO -> handleNoAmmo(ctx);
             case OVERHEATED -> handleOverheated(ctx);
             case IS_BOLTING -> handleIsBolting(ctx);
-            case IS_RELOADING, IS_DRAWING -> handleWaitState();
+            case IS_RELOADING -> handleReloading();
+            case IS_DRAWING -> {
+                this.shootDelayAccumulator = 2.0f;
+                setStatus(SentryStatus.IDLE);
+            }
             case SUCCESS -> handleSuccess(ctx);
             default -> {}
         }
@@ -720,7 +725,7 @@ public class SentryArmBlockEntity extends KineticBlockEntity implements IArmAmmo
     }
 
 
-    private void handleWaitState() {
+    private void handleReloading() {
         this.shootDelayAccumulator = 2.0f;
         setStatus(SentryStatus.RELOADING);
     }
@@ -753,7 +758,7 @@ public class SentryArmBlockEntity extends KineticBlockEntity implements IArmAmmo
         }
 
         long boltDurationMs = (long) (boltTime * 1000);
-        long elapsed = System.currentTimeMillis() - boltTimestamp;
+        long elapsed = GunTime.nowMillis() - boltTimestamp;
 
         if (elapsed > boltDurationMs + 500) {
             if (!ctx.iGunFake.hasBulletInBarrel(ctx.fakeHeldItem)) {
@@ -772,8 +777,7 @@ public class SentryArmBlockEntity extends KineticBlockEntity implements IArmAmmo
 
     private void handleOverheated(FireContext ctx) {
         long heatTimestamp = ctx.dataHolder.heatTimestamp;
-        long currentTimestamp = System.currentTimeMillis();
-        long idleTime = currentTimestamp - heatTimestamp;
+        long idleTime = GunTime.nowMillis() - heatTimestamp;
 
         long coolingDelay = 2000L;
         if (ctx.gunIndex.isPresent() && ctx.gunIndex.get().getGunData().getHeatData() != null) {

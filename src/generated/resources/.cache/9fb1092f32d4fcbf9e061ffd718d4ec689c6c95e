@@ -1,4 +1,4 @@
-
+// 1.20.1	2026-07-26T02:53:50.2320697	Recipes
 ca8550448511bee7fb9060c7300f36b4d1379d16 data/create/advancements/recipes/misc/clipboard.json
 8aa9d474c9be07b963daf8d5065da5cbd4f86a79 data/create/recipes/clipboard.json
 4ec0f14f0acffa249bf4dedb6c153b132a3caf4f data/sentrymechanicalarm/advancements/recipes/food/apple_pie.json
@@ -52,6 +52,7 @@ d591dd9f21910ead72d7bff9b7d4c3ec3c511dba data/sentrymechanicalarm/recipes/deploy
 25ddc4227724171ac4d5f816dab2f5834c061275 data/sentrymechanicalarm/recipes/deploying/ammo_template/rpg_rocket.json
 b60f9f84265536dcf9bb1114088186ae51287cce data/sentrymechanicalarm/recipes/fire_control_clipboard.json
 e186bb7ebfcd8187bbee975989300f674cffe1e0 data/sentrymechanicalarm/recipes/mechanical_arm_from_sentry.json
+81539bc34a51f3db0b163d718ee1603d59ba4213 data/sentrymechanicalarm/recipes/mixing/apple_pie.json
 0fe2784b5485391b9893714a265762e5b5daf210 data/sentrymechanicalarm/recipes/sentry_mechanical_arm.json
 0d383a690d34a1fa2e053d1e0336cc91d2db5569 data/sentry/recipes/sequenced_assembly/assembly/12g.json
 e37a7e45e1abd43a9275757d410c3fde96ffc8cb data/sentry/recipes/sequenced_assembly/assembly/308.json

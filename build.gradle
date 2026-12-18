@@ -89,6 +89,19 @@ repositories {
         url = "https://modmaven.dev"
     }
 
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        // forRepositories(fg.repository) // Uncomment when using ForgeGradle
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+
 
     maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
     maven { url = "https://maven.ithundxr.dev/mirror" } // Registrate
@@ -104,6 +117,10 @@ repositories {
     maven {
         name = "Valkyrien Skies"
         url = "https://maven.valkyrienskies.org"
+    }
+
+    maven {
+        url "https://cursemaven.com"
     }
 
     flatDir {
@@ -125,7 +142,10 @@ dependencies {
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
-    implementation fg.deobf("com.tacz:tacz:1.20.1-1.1.7-release")
+    // implementation fg.deobf("com.tacz:tacz:1.20.1-1.1.8-hotfix-sources")
+    // implementation fg.deobf(files('libs/tacz-1.20.1-1.1.8-hotfix.jar'))
+    // implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:8141310")
+    implementation fg.deobf("curse.maven:timeless-and-classics-zero-1028108:9623132")
 
     compileOnly(fg.deobf("mezz.jei:jei-${mc_version}-forge-api:${jei_version}"))
     runtimeOnly(fg.deobf("mezz.jei:jei-${mc_version}-forge:${jei_version}"))

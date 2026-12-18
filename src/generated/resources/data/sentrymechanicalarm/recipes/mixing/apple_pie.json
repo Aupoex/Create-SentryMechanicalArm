@@ -1,0 +1,31 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "minecraft:apple"
+    },
+    {
+      "item": "minecraft:apple"
+    },
+    {
+      "item": "create:wheat_flour"
+    },
+    {
+      "item": "create:wheat_flour"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "amount": 500,
+      "fluid": "minecraft:milk",
+      "nbt": {}
+    }
+  ],
+  "processingTime": 80,
+  "results": [
+    {
+      "item": "sentrymechanicalarm:apple_pie"
+    }
+  ]
+}

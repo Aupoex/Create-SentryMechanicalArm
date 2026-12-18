@@ -3,7 +3,8 @@ package euphy.upo.sentrymechanicalarm.network;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.client.resource.GunDisplayInstance;
-import com.tacz.guns.client.sound.SoundPlayManager;
+import com.tacz.guns.config.common.GunConfig;
+import com.tacz.guns.sound.SoundManager;
 import euphy.upo.sentrymechanicalarm.content.SentryArmBlockEntity;
 import euphy.upo.sentrymechanicalarm.util.ArmSoundHelper;
 import euphy.upo.sentrymechanicalarm.util.SentryTrailManager;
@@ -91,22 +92,12 @@ public class SentryShootPacket {
                 sentry.updateAmmoFromPacket(msg.slotIndex, msg.itemTag);
                 ItemStack gunStack = sentry.getHeldItem();
 
-                if (gunStack.isEmpty() || !(gunStack.getItem() instanceof IGun iGun)) {
+                if (gunStack.isEmpty() || !(gunStack.getItem() instanceof IGun)) {
                     return;
                 }
 
                 Level level = mc.level;
                 Vec3 center = sentry.getBlockPos().getCenter();
-
-                net.minecraft.world.entity.LivingEntity dummyEntity = new net.minecraft.world.entity.decoration.ArmorStand(level, center.x, center.y, center.z);
-                dummyEntity.setInvisible(true);
-                dummyEntity.setPos(center.x, center.y, center.z);
-                dummyEntity.xo = center.x;
-                dummyEntity.yo = center.y;
-                dummyEntity.zo = center.z;
-                dummyEntity.xOld = center.x;
-                dummyEntity.yOld = center.y;
-                dummyEntity.zOld = center.z;
 
                 Optional<GunDisplayInstance> displayOpt = TimelessAPI.getGunDisplay(gunStack);
                 if (displayOpt.isEmpty()) return;
@@ -117,26 +108,19 @@ public class SentryShootPacket {
                         ArmSoundHelper.playAnimationSound(gunStack, level, center, "charge", "warmup", "build", "charge_start");
                     }
 
-                    case BOLT -> {
-                        SoundPlayManager.playBoltSound(dummyEntity, display);
-                    }
+                    case BOLT -> ArmSoundHelper.playSentrySound(level, center, display.getSounds(SoundManager.BOLT_SOUND),
+                            1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get(), 2);
 
-                    case RELOAD_EMPTY -> {
-                        SoundPlayManager.playReloadSound(dummyEntity, display, true);
-                    }
+                    case RELOAD_EMPTY -> ArmSoundHelper.playSentrySound(level, center, display.getSounds(SoundManager.RELOAD_EMPTY_SOUND),
+                            1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get(), 2);
 
-                    case RELOAD_TACTICAL -> {
-                        SoundPlayManager.playReloadSound(dummyEntity, display, false);
-                    }
+                    case RELOAD_TACTICAL -> ArmSoundHelper.playSentrySound(level, center, display.getSounds(SoundManager.RELOAD_TACTICAL_SOUND),
+                            1.0f, 1.0f, GunConfig.DEFAULT_GUN_OTHER_SOUND_DISTANCE.get(), 2);
 
                     case SHOOT -> {
                         sentry.triggerShootEffects();
 
-                        TimelessAPI.getCommonGunIndex(iGun.getGunId(gunStack)).ifPresent(index -> {
-                            euphy.upo.sentrymechanicalarm.util.ArmSoundHelper.playFireEffects(
-                                    null, level, center, new Vec3(0,0,0), 0, gunStack, index.getGunData()
-                            );
-                        });
+                        ArmSoundHelper.playFireSound(level, center, gunStack, display, 3.0f, 0.25f);
 
                         Vec3 direction = msg.realEnd.subtract(msg.realStart).normalize();
                         double totalDistance = msg.realStart.distanceTo(msg.realEnd);

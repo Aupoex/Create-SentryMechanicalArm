@@ -13,9 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.*;
 import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.client.model.generators.ConfiguredModel;
@@ -175,6 +173,12 @@ public class SentryRegistry {
     public static final RegistryObject<PaintingVariant> SEVETH_CHANBER =
             PAINTING_VARIANTS.register("seventh_chamber", () -> new PaintingVariant(32, 32));
 
+    private static ItemStack createPaintingStack(RegistryObject<PaintingVariant> variantObj) {
+        ItemStack stack = new ItemStack(Items.PAINTING);
+        stack.getOrCreateTagElement("EntityTag").putString("variant", variantObj.getId().toString());
+        return stack;
+    }
+
     public static void registerAllStressValues() {
         double stressImpact = 3.0;
         BlockStressValues.IMPACTS.register(SENTRY_ARM_BLOCK.get(), () -> stressImpact);
@@ -192,6 +196,7 @@ public class SentryRegistry {
                         output.accept(BLAZE_FIRE_CONTROL.get());
                         output.accept(FIRE_CONTROL_CLIPBOARD.get());
                         output.accept(APPLE_PIE.get());
+                        output.accept(createPaintingStack(SEVETH_CHANBER));
                     })
                     .build());
 
